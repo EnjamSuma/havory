@@ -38,3 +38,4 @@ button.secondary { background: #3B2F2F; margin-left: 8px; }
 button.secondary:hover { background: #8BC34A; }
 label.check { font-weight: normal; margin: 14px 0; }
 label.check input { display: inline; width: auto; margin: 0 8px 0 0; }
+.diet { display: flex; flex-wrap: wrap; gap: 4px 20px; }

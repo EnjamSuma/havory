@@ -242,6 +242,17 @@ app.get('/api/match', requireLogin, (req, res) => {
   if (req.query.course)  { where.push('r.course = ?');  filterParams.push(req.query.course); }
   if (req.query.max_time) { where.push('r.cook_time <= ?'); filterParams.push(Number(req.query.max_time)); }
 
+  // Dietary filters: hide recipes containing any flagged ingredient
+  const avoidMap = { nuts: 'has_nuts', dairy: 'has_dairy', gluten: 'has_gluten', vegetarian: 'is_meat' };
+  (req.query.avoid || '').split(',').forEach(key => {
+    const col = avoidMap[key];
+    if (col) {
+      where.push(`NOT EXISTS (
+        SELECT 1 FROM recipe_ingredients x
+        JOIN ingredients xi ON xi.id = x.ingredient_id
+        WHERE x.recipe_id = r.id AND xi.${col} = 1)`);
+    }
+  });
   const sql = `
     SELECT r.id, r.title, r.cuisine, r.course, r.cook_time,
            SUM(ri.ingredient_id IN (?)) AS matched,
@@ -338,11 +349,11 @@ app.delete('/api/recipes/:id/favorite', requireLogin, (req, res) => {
 // API: get my saved default filters
 app.get('/api/defaults', requireLogin, (req, res) => {
   db.query(
-    'SELECT cuisine, course, max_time FROM user_defaults WHERE user_id = ?',
+    'SELECT cuisine, course, max_time, avoid FROM user_defaults WHERE user_id = ?',
     [req.session.userId],
     (err, rows) => {
       if (err) return res.status(500).json({ error: 'Database error' });
-      res.json(rows[0] || { cuisine: null, course: null, max_time: null });
+      res.json(rows[0] || { cuisine: null, course: null, max_time: null, avoid: '' });
     }
   );
 });
@@ -352,12 +363,18 @@ app.put('/api/defaults', requireLogin, (req, res) => {
   const cuisine = req.body.cuisine || null;
   const course = req.body.course || null;
   const maxTime = Number(req.body.max_time) > 0 ? Number(req.body.max_time) : null;
+  const allowed = ['nuts', 'dairy', 'gluten', 'vegetarian'];
+  const avoid = (req.body.avoid || '').split(',').filter(k => allowed.includes(k)).join(',');
   db.query(
-    `INSERT INTO user_defaults (user_id, cuisine, course, max_time) VALUES (?, ?, ?, ?)
-     ON DUPLICATE KEY UPDATE cuisine = VALUES(cuisine), course = VALUES(course), max_time = VALUES(max_time)`,
-    [req.session.userId, cuisine, course, maxTime],
+    `INSERT INTO user_defaults (user_id, cuisine, course, max_time, avoid) VALUES (?, ?, ?, ?, ?)
+     ON DUPLICATE KEY UPDATE cuisine = VALUES(cuisine), course = VALUES(course),
+                             max_time = VALUES(max_time), avoid = VALUES(avoid)`,
+    [req.session.userId, cuisine, course, maxTime, avoid],
     (err) => {
-      if (err) return res.status(500).json({ error: 'Could not save defaults' });
+      if (err) {
+        console.error(err);
+        return res.status(500).json({ error: 'Could not save defaults' });
+      }
       res.json({ success: true });
     }
   );

@@ -21,6 +21,10 @@ CREATE TABLE recipes (
 CREATE TABLE ingredients (
   id INT AUTO_INCREMENT PRIMARY KEY,
   name VARCHAR(80) NOT NULL UNIQUE
+  has_nuts TINYINT(1) NOT NULL DEFAULT 0,
+  has_dairy TINYINT(1) NOT NULL DEFAULT 0,
+  has_gluten TINYINT(1) NOT NULL DEFAULT 0,
+  is_meat TINYINT(1) NOT NULL DEFAULT 0
 );
 
 CREATE TABLE recipe_ingredients (
@@ -45,6 +49,7 @@ CREATE TABLE user_defaults (
   cuisine VARCHAR(50),
   course VARCHAR(30),
   max_time INT,
+  avoid VARCHAR(100),
   FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 );
 

@@ -43,6 +43,14 @@
     <label>Max cook time (minutes, optional)</label>
     <input id="max_time" type="number" min="1">
 
+    <label>Dietary needs (hide recipes that contain...)</label>
+    <div class="diet">
+      <label class="check"><input type="checkbox" class="avoid" value="nuts"> Nuts</label>
+      <label class="check"><input type="checkbox" class="avoid" value="dairy"> Dairy</label>
+      <label class="check"><input type="checkbox" class="avoid" value="gluten"> Gluten</label>
+      <label class="check"><input type="checkbox" class="avoid" value="vegetarian"> Meat (vegetarian only)</label>
+    </div>
+
     <button onclick="findRecipes()">Find recipes</button>
     <button type="button" class="secondary" onclick="saveDefaults()">Save these filters as my default</button>
     <p id="msg" class="msg"></p>
@@ -94,6 +102,10 @@
         if (d.cuisine) document.getElementById('cuisine').value = d.cuisine;
         if (d.course) document.getElementById('course').value = d.course;
         if (d.max_time) document.getElementById('max_time').value = d.max_time;
+        (d.avoid || '').split(',').forEach(v => {
+          const c = document.querySelector('.avoid[value="' + v + '"]');
+          if (c) c.checked = true;
+        });
       });
 
     async function saveDefaults() {
@@ -104,7 +116,8 @@
         body: JSON.stringify({
           cuisine: document.getElementById('cuisine').value,
           course: document.getElementById('course').value,
-          max_time: document.getElementById('max_time').value
+          max_time: document.getElementById('max_time').value,
+          avoid: Array.from(document.querySelectorAll('.avoid:checked')).map(c => c.value).join(',')
         })
       });
       const data = await res.json();
@@ -128,6 +141,8 @@
       if (cuisine) params.set('cuisine', cuisine);
       if (course) params.set('course', course);
       if (maxTime) params.set('max_time', maxTime);
+      const avoid = Array.from(document.querySelectorAll('.avoid:checked')).map(c => c.value);
+      if (avoid.length) params.set('avoid', avoid.join(','));
 
       const res = await fetch('/api/match?' + params.toString());
       const data = await res.json();
