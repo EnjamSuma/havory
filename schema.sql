@@ -53,3 +53,5 @@ INSERT INTO ingredients (name) VALUES
 ('potato'), ('butter'), ('milk'), ('flour'), ('salt'), ('black pepper'),
 ('olive oil'), ('lentils'), ('turmeric'), ('cumin'), ('ginger'), ('spinach'),
 ('beans'), ('tortilla'), ('lime'), ('coriander'), ('green chili'), ('yogurt');
+
+  is_public TINYINT(1) NOT NULL DEFAULT 1,

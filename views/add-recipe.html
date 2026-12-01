@@ -47,7 +47,7 @@
       <input id="new-ing" placeholder="Can't find one? Type a new ingredient">
       <button type="button" onclick="addIngredient()">Add ingredient</button>
     </div>
-
+    <label class="check"><input type="checkbox" id="is_public" checked> Make this recipe public (everyone can see it)</label>
     <label>Instructions</label>
     <textarea id="instructions" rows="6"></textarea>
 
@@ -122,6 +122,7 @@
           course: document.getElementById('course').value,
           cook_time: document.getElementById('cook_time').value,
           instructions: document.getElementById('instructions').value,
+          is_public: document.getElementById('is_public').checked,
           ingredients: chosen
         })
       });

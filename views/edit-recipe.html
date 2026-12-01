@@ -48,6 +48,7 @@
       <button type="button" onclick="addIngredient()">Add ingredient</button>
     </div>
 
+    <label class="check"><input type="checkbox" id="is_public" checked> Make this recipe public (everyone can see it)</label>
     <label>Instructions</label>
     <textarea id="instructions" rows="6"></textarea>
 
@@ -98,7 +99,9 @@
       document.getElementById('cuisine').value = recipe.cuisine || 'Other';
       document.getElementById('course').value = recipe.course || 'Main Course';
       document.getElementById('cook_time').value = recipe.cook_time || '';
-      document.getElementById('instructions').value = recipe.instructions || '';
+            document.getElementById('instructions').value = recipe.instructions || '';
+      document.getElementById('is_public').checked = !!recipe.is_public;document.getElementById('instructions').value = recipe.instructions || '';
+      document.getElementById('is_public').checked = !!recipe.is_public;
 
       const current = {};
       recipe.ingredients.forEach(i => { current[i.id] = i.quantity || ''; });
@@ -144,6 +147,7 @@
           course: document.getElementById('course').value,
           cook_time: document.getElementById('cook_time').value,
           instructions: document.getElementById('instructions').value,
+          is_public: document.getElementById('is_public').checked,
           ingredients: chosen
         })
       });

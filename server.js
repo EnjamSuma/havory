@@ -94,12 +94,13 @@ app.get('/api/ingredients', requireLogin, (req, res) => {
 // API: create a recipe with its ingredients
 app.post('/api/recipes', requireLogin, (req, res) => {
   const { title, cuisine, course, cook_time, instructions, ingredients } = req.body;
+  const isPublic = req.body.is_public ? 1 : 0;
   if (!title || !ingredients || ingredients.length === 0) {
     return res.status(400).json({ error: 'Title and at least one ingredient are required' });
   }
   db.query(
-    'INSERT INTO recipes (user_id, title, cuisine, course, cook_time, instructions) VALUES (?, ?, ?, ?, ?, ?)',
-    [req.session.userId, title, cuisine, course, cook_time || null, instructions],
+    'INSERT INTO recipes (user_id, title, cuisine, course, cook_time, instructions, is_public) VALUES (?, ?, ?, ?, ?, ?, ?)',
+    [req.session.userId, title, cuisine, course, cook_time || null, instructions, isPublic],
     (err, result) => {
       if (err) return res.status(500).json({ error: 'Could not save recipe' });
       const recipeId = result.insertId;
@@ -124,9 +125,11 @@ app.get('/recipes/:id', requireLogin, (req, res) => {
 // API: list all recipes
 app.get('/api/recipes', requireLogin, (req, res) => {
   db.query(
-    `SELECT r.id, r.title, r.cuisine, r.course, r.cook_time, u.username
+    `SELECT r.id, r.title, r.cuisine, r.course, r.cook_time, r.is_public, u.username
      FROM recipes r JOIN users u ON u.id = r.user_id
+     WHERE r.is_public = 1 OR r.user_id = ?
      ORDER BY r.id DESC`,
+    [req.session.userId],
     (err, rows) => {
       if (err) return res.status(500).json({ error: 'Database error' });
       res.json(rows);
@@ -144,6 +147,9 @@ app.get('/api/recipes/:id', requireLogin, (req, res) => {
       if (err) return res.status(500).json({ error: 'Database error' });
       if (rows.length === 0) return res.status(404).json({ error: 'Recipe not found' });
       const recipe = rows[0];
+      if (!recipe.is_public && recipe.user_id !== req.session.userId) {
+        return res.status(404).json({ error: 'Recipe not found' });
+      }
       db.query(
         `SELECT i.id, i.name, ri.quantity FROM recipe_ingredients ri
          JOIN ingredients i ON i.id = ri.ingredient_id
@@ -168,15 +174,19 @@ app.get('/recipes/:id/edit', requireLogin, (req, res) => {
 // API: update a recipe (owner only)
 app.put('/api/recipes/:id', requireLogin, (req, res) => {
   const { title, cuisine, course, cook_time, instructions, ingredients } = req.body;
+  const isPublic = req.body.is_public ? 1 : 0;
   if (!title || !ingredients || ingredients.length === 0) {
     return res.status(400).json({ error: 'Title and at least one ingredient are required' });
   }
   db.query(
-    `UPDATE recipes SET title = ?, cuisine = ?, course = ?, cook_time = ?, instructions = ?
+    `UPDATE recipes SET title = ?, cuisine = ?, course = ?, cook_time = ?, instructions = ?, is_public = ?
      WHERE id = ? AND user_id = ?`,
-    [title, cuisine, course, cook_time || null, instructions, req.params.id, req.session.userId],
+    [title, cuisine, course, cook_time || null, instructions, isPublic, req.params.id, req.session.userId],
     (err, result) => {
-      if (err) return res.status(500).json({ error: 'Could not update recipe' });
+      if (err) {
+        console.error(err);
+        return res.status(500).json({ error: 'Could not update recipe' });
+      }
       if (result.affectedRows === 0) {
         return res.status(403).json({ error: 'You can only edit your own recipes' });
       }
@@ -226,8 +236,8 @@ app.get('/api/match', requireLogin, (req, res) => {
     return res.status(400).json({ error: 'Pick at least one ingredient' });
   }
 
-  const where = [];
-  const filterParams = [];
+  const where = ['(r.is_public = 1 OR r.user_id = ?)'];
+  const filterParams = [req.session.userId];
   if (req.query.cuisine) { where.push('r.cuisine = ?'); filterParams.push(req.query.cuisine); }
   if (req.query.course)  { where.push('r.course = ?');  filterParams.push(req.query.course); }
   if (req.query.max_time) { where.push('r.cook_time <= ?'); filterParams.push(Number(req.query.max_time)); }
@@ -279,9 +289,9 @@ app.get('/api/favorites', requireLogin, (req, res) => {
      FROM favorites f
      JOIN recipes r ON r.id = f.recipe_id
      JOIN users u ON u.id = r.user_id
-     WHERE f.user_id = ?
+     WHERE f.user_id = ? AND (r.is_public = 1 OR r.user_id = ?)
      ORDER BY r.title`,
-    [req.session.userId],
+    [req.session.userId, req.session.userId],
     (err, rows) => {
       if (err) return res.status(500).json({ error: 'Database error' });
       res.json(rows);
