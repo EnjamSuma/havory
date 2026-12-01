@@ -1,0 +1,38 @@
+body { font-family: Georgia, serif; background: #FFF3D6; color: #3B2F2F; margin: 0; }
+h1, h2 { font-family: Arial, sans-serif; }
+nav { background: #3B2F2F; padding: 12px 24px; display: flex; justify-content: space-between; }
+nav .brand { color: #FCC445; font-weight: bold; font-size: 20px; }
+nav a { color: #FFF3D6; text-decoration: none; }
+.card { max-width: 400px; margin: 40px auto; background: white; padding: 24px; border-radius: 10px; border-top: 6px solid #F05A28; }
+input { display: block; width: 100%; box-sizing: border-box; padding: 10px; margin: 10px 0; border: 1px solid #3B2F2F; border-radius: 6px; }
+button { background: #F05A28; color: white; border: none; padding: 10px 18px; border-radius: 6px; cursor: pointer; }
+button:hover { background: #8BC34A; }
+.msg { color: #F05A28; }
+.card.wide { max-width: 700px; }
+nav a { margin-left: 16px; }
+label { display: block; margin-top: 12px; font-weight: bold; }
+select, textarea { display: block; width: 100%; box-sizing: border-box; padding: 10px; margin: 6px 0; border: 1px solid #3B2F2F; border-radius: 6px; font-family: inherit; }
+.ingredient-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 20px; margin: 8px 0; }
+.ing-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.ing-row label { margin: 0; font-weight: normal; }
+.ing-row input[type=checkbox] { display: inline; width: auto; margin: 0 4px 0 0; }
+.ing-row .qty { width: 90px; margin: 0; padding: 4px; }
+.recipe-item { display: block; padding: 12px; margin: 8px 0; border-left: 5px solid #8BC34A; background: #FFF3D6; color: #3B2F2F; text-decoration: none; border-radius: 6px; }
+.recipe-item:hover { border-left-color: #F05A28; }
+.recipe-item span { display: block; font-size: 14px; margin-top: 4px; }
+.meta { color: #F05A28; }
+.instructions { white-space: pre-wrap; }
+h2 small { font-size: 14px; font-weight: normal; }
+.actions { margin-top: 20px; }
+.actions button { margin-right: 10px; }
+button.danger { background: #3B2F2F; }
+button.danger:hover { background: #F05A28; }
+.missing { color: #F05A28; }
+.add-ing { display: flex; gap: 8px; align-items: center; }
+.add-ing input { margin: 6px 0; }
+.add-ing button { white-space: nowrap; }
+button.heart { background: none; color: #F05A28; font-size: 26px; padding: 0 6px; vertical-align: middle; }
+button.heart:hover { background: none; color: #F05A28; }
+button.heart.on { color: #F05A28; }
+button.secondary { background: #3B2F2F; margin-left: 8px; }
+button.secondary:hover { background: #8BC34A; }

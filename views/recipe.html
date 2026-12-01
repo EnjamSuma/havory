@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Havory - Recipe</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <nav>
+    <span class="brand">Havory</span>
+    <span>
+      <a href="/recipes">All recipes</a>
+      <a href="/favorites">My favorites</a>
+      <a href="/recipes/new">+ Add a recipe</a>
+      <a href="/logout">Logout</a>
+    </span>
+  </nav>
+
+  <div class="card wide">
+    <h2><span id="title"></span> <button id="fav" class="heart" onclick="toggleFavorite()" title="Favorite">♡</button></h2>
+    <p id="meta" class="meta"></p>
+    <h3>Ingredients</h3>
+    <ul id="ingredients"></ul>
+    <h3>Instructions</h3>
+    <p id="instructions" class="instructions"></p>
+    <div id="actions" class="actions" style="display:none">
+      <button onclick="editRecipe()">Edit</button>
+      <button class="danger" onclick="deleteRecipe()">Delete</button>
+    </div>
+    <p id="msg" class="msg"></p>
+  </div>
+
+  <script>
+    const id = window.location.pathname.split('/').pop();
+
+    fetch('/api/recipes/' + id)
+      .then(r => r.json())
+      .then(r => {
+        if (r.error) {
+          document.getElementById('msg').textContent = r.error;
+          return;
+        }
+        document.getElementById('title').textContent = r.title;
+        document.getElementById('meta').textContent =
+          [r.cuisine, r.course, r.cook_time ? r.cook_time + ' min' : null, 'by ' + r.username]
+            .filter(Boolean).join(' · ');
+        document.getElementById('instructions').textContent = r.instructions || '';
+
+        const ul = document.getElementById('ingredients');
+        r.ingredients.forEach(i => {
+          const li = document.createElement('li');
+          li.textContent = (i.quantity ? i.quantity + ' ' : '') + i.name;
+          ul.appendChild(li);
+        });
+
+        if (r.isOwner) document.getElementById('actions').style.display = 'block';
+      });
+    let favorited = false;
+
+    function showHeart() {
+      const b = document.getElementById('fav');
+      b.textContent = favorited ? '♥' : '♡';
+      b.classList.toggle('on', favorited);
+    }
+
+    fetch('/api/recipes/' + id + '/favorite')
+      .then(r => r.json())
+      .then(d => { favorited = d.favorited; showHeart(); });
+
+    async function toggleFavorite() {
+      const res = await fetch('/api/recipes/' + id + '/favorite', {
+        method: favorited ? 'DELETE' : 'POST'
+      });
+      const data = await res.json();
+      if (data.success) {
+        favorited = !favorited;
+        showHeart();
+      } else {
+        document.getElementById('msg').textContent = data.error;
+      }
+    }
+    function editRecipe() {
+      window.location.href = '/recipes/' + id + '/edit';
+    }
+
+    async function deleteRecipe() {
+      if (!confirm('Delete this recipe? This cannot be undone.')) return;
+      const res = await fetch('/api/recipes/' + id, { method: 'DELETE' });
+      const data = await res.json();
+      if (data.success) window.location.href = '/recipes';
+      else document.getElementById('msg').textContent = data.error;
+    }
+  </script>
+</body>
+</html>

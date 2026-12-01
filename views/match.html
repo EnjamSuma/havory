@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Havory - Find Recipes</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <nav>
+    <span class="brand">Havory</span>
+    <span>
+      <a href="/favorites">My favorites</a>
+      <a href="/recipes">All recipes</a>
+      <a href="/recipes/new">+ Add a recipe</a>
+      <a href="/logout">Logout</a>
+    </span>
+  </nav>
+
+  <div class="card wide">
+    <h2>What do you have?</h2>
+    <p>Tick the ingredients in your kitchen.</p>
+    <div id="ingredient-list" class="ingredient-grid"></div>
+
+    <label>Cuisine</label>
+    <select id="cuisine">
+      <option value="">Any</option>
+      <option>Indian</option>
+      <option>Italian</option>
+      <option>Mexican</option>
+      <option>Asian</option>
+      <option>American</option>
+      <option>Other</option>
+    </select>
+
+    <label>Course</label>
+    <select id="course">
+      <option value="">Any</option>
+      <option>Appetizer</option>
+      <option>Main Course</option>
+      <option>Dessert</option>
+    </select>
+
+    <label>Max cook time (minutes, optional)</label>
+    <input id="max_time" type="number" min="1">
+
+    <button onclick="findRecipes()">Find recipes</button>
+    <button type="button" class="secondary" onclick="saveDefaults()">Save these filters as my default</button>
+    <p id="msg" class="msg"></p>
+  </div>
+
+  <div class="card wide" id="results-card" style="display:none">
+    <h2>Matches</h2>
+    <div id="results"></div>
+  </div>
+
+  <script>
+    fetch('/api/ingredients')
+      .then(r => r.json())
+      .then(list => {
+        const box = document.getElementById('ingredient-list');
+        list.forEach(ing => {
+          const row = document.createElement('div');
+          row.className = 'ing-row';
+          const label = document.createElement('label');
+          const cb = document.createElement('input');
+          cb.type = 'checkbox';
+          cb.value = ing.id;
+          label.appendChild(cb);
+          label.appendChild(document.createTextNode(' ' + ing.name));
+          row.appendChild(label);
+          box.appendChild(row);
+        });
+      });
+          // Load saved default filters when the page opens
+    fetch('/api/defaults')
+      .then(r => r.json())
+      .then(d => {
+        if (d.cuisine) document.getElementById('cuisine').value = d.cuisine;
+        if (d.course) document.getElementById('course').value = d.course;
+        if (d.max_time) document.getElementById('max_time').value = d.max_time;
+      });
+
+    async function saveDefaults() {
+      const msg = document.getElementById('msg');
+      const res = await fetch('/api/defaults', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          cuisine: document.getElementById('cuisine').value,
+          course: document.getElementById('course').value,
+          max_time: document.getElementById('max_time').value
+        })
+      });
+      const data = await res.json();
+      msg.textContent = data.success ? 'Saved! These filters will be applied automatically next time.' : data.error;
+    }
+    
+    async function findRecipes() {
+      const msg = document.getElementById('msg');
+      msg.textContent = '';
+      const ids = [];
+      document.querySelectorAll('#ingredient-list input:checked').forEach(cb => ids.push(cb.value));
+      if (ids.length === 0) {
+        msg.textContent = 'Pick at least one ingredient.';
+        return;
+      }
+
+      const params = new URLSearchParams({ ids: ids.join(',') });
+      const cuisine = document.getElementById('cuisine').value;
+      const course = document.getElementById('course').value;
+      const maxTime = document.getElementById('max_time').value;
+      if (cuisine) params.set('cuisine', cuisine);
+      if (course) params.set('course', course);
+      if (maxTime) params.set('max_time', maxTime);
+
+      const res = await fetch('/api/match?' + params.toString());
+      const data = await res.json();
+      if (data.error) { msg.textContent = data.error; return; }
+
+      const out = document.getElementById('results');
+      out.innerHTML = '';
+      document.getElementById('results-card').style.display = 'block';
+      if (data.length === 0) {
+        out.textContent = 'No recipes match those ingredients and filters.';
+        return;
+      }
+
+      data.forEach(r => {
+        const a = document.createElement('a');
+        a.href = '/recipes/' + r.id;
+        a.className = 'recipe-item';
+
+        const title = document.createElement('strong');
+        title.textContent = r.title;
+
+        const score = document.createElement('span');
+        score.textContent = 'You have ' + Number(r.matched) + ' of ' + r.total + ' ingredients';
+
+        const meta = document.createElement('span');
+        meta.textContent = [r.cuisine, r.course, r.cook_time ? r.cook_time + ' min' : null]
+          .filter(Boolean).join(' · ');
+
+        a.appendChild(title);
+        a.appendChild(score);
+        a.appendChild(meta);
+
+        if (r.missing_names) {
+          const miss = document.createElement('span');
+          miss.className = 'missing';
+          miss.textContent = 'Missing: ' + r.missing_names;
+          a.appendChild(miss);
+        }
+        out.appendChild(a);
+      });
+    }
+  </script>
+</body>
+</html>

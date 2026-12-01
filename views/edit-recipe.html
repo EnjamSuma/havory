@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Havory - Edit Recipe</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <nav>
+    <span class="brand">Havory</span>
+    <span>
+      <a href="/favorites">My favorites</a>
+      <a href="/recipes">All recipes</a>
+      <a href="/logout">Logout</a>
+    </span>
+  </nav>
+
+  <div class="card wide">
+    <h2>Edit recipe</h2>
+
+    <label>Title</label>
+    <input id="title">
+
+    <label>Cuisine</label>
+    <select id="cuisine">
+      <option>Indian</option>
+      <option>Italian</option>
+      <option>Mexican</option>
+      <option>Asian</option>
+      <option>American</option>
+      <option>Other</option>
+    </select>
+
+    <label>Course</label>
+    <select id="course">
+      <option>Appetizer</option>
+      <option>Main Course</option>
+      <option>Dessert</option>
+    </select>
+
+    <label>Cook time (minutes)</label>
+    <input id="cook_time" type="number" min="1">
+
+    <label>Ingredients (tick the ones used, add an amount)</label>
+    <div id="ingredient-list" class="ingredient-grid"></div>
+    <div class="add-ing">
+      <input id="new-ing" placeholder="Can't find one? Type a new ingredient">
+      <button type="button" onclick="addIngredient()">Add ingredient</button>
+    </div>
+
+    <label>Instructions</label>
+    <textarea id="instructions" rows="6"></textarea>
+
+    <button onclick="saveChanges()">Save changes</button>
+    <p id="msg" class="msg"></p>
+  </div>
+
+    <script>
+    const id = window.location.pathname.split('/')[2];
+
+    function addRow(ing, checked, qty) {
+      const row = document.createElement('div');
+      row.className = 'ing-row';
+
+      const label = document.createElement('label');
+      const cb = document.createElement('input');
+      cb.type = 'checkbox';
+      cb.value = ing.id;
+      cb.checked = !!checked;
+      label.appendChild(cb);
+      label.appendChild(document.createTextNode(' ' + ing.name));
+
+      const q = document.createElement('input');
+      q.type = 'text';
+      q.className = 'qty';
+      q.placeholder = 'amount';
+      q.value = qty || '';
+
+      row.appendChild(label);
+      row.appendChild(q);
+      document.getElementById('ingredient-list').appendChild(row);
+    }
+
+    Promise.all([
+      fetch('/api/ingredients').then(r => r.json()),
+      fetch('/api/recipes/' + id).then(r => r.json())
+    ]).then(([allIngredients, recipe]) => {
+      if (recipe.error) {
+        document.getElementById('msg').textContent = recipe.error;
+        return;
+      }
+      if (!recipe.isOwner) {
+        document.getElementById('msg').textContent = 'You can only edit your own recipes.';
+        return;
+      }
+
+      document.getElementById('title').value = recipe.title;
+      document.getElementById('cuisine').value = recipe.cuisine || 'Other';
+      document.getElementById('course').value = recipe.course || 'Main Course';
+      document.getElementById('cook_time').value = recipe.cook_time || '';
+      document.getElementById('instructions').value = recipe.instructions || '';
+
+      const current = {};
+      recipe.ingredients.forEach(i => { current[i.id] = i.quantity || ''; });
+      allIngredients.forEach(ing => addRow(ing, ing.id in current, current[ing.id]));
+    });
+
+    async function addIngredient() {
+      const input = document.getElementById('new-ing');
+      const name = input.value.trim();
+      if (!name) return;
+      const res = await fetch('/api/ingredients', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name })
+      });
+      const data = await res.json();
+      if (data.error) {
+        document.getElementById('msg').textContent = data.error;
+        return;
+      }
+      document.getElementById('msg').textContent = '';
+      const existing = document.querySelector('#ingredient-list input[type=checkbox][value="' + data.id + '"]');
+      if (existing) existing.checked = true;
+      else addRow(data, true, '');
+      input.value = '';
+    }
+
+    async function saveChanges() {
+      const chosen = [];
+      document.querySelectorAll('.ing-row').forEach(row => {
+        const cb = row.querySelector('input[type=checkbox]');
+        if (cb.checked) {
+          chosen.push({ id: Number(cb.value), quantity: row.querySelector('.qty').value });
+        }
+      });
+
+      const res = await fetch('/api/recipes/' + id, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          title: document.getElementById('title').value,
+          cuisine: document.getElementById('cuisine').value,
+          course: document.getElementById('course').value,
+          cook_time: document.getElementById('cook_time').value,
+          instructions: document.getElementById('instructions').value,
+          ingredients: chosen
+        })
+      });
+      const data = await res.json();
+      if (data.success) window.location.href = '/recipes/' + id;
+      else document.getElementById('msg').textContent = data.error;
+    }
+  </script>
+</body>
+</html>

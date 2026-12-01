@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Havory - Recipes</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <nav>
+    <span class="brand">Havory</span>
+    <span>
+      <a href="/favorites">My favorites</a>
+      <a href="/match">Find recipes</a>
+      <a href="/recipes/new">+ Add a recipe</a>
+      <a href="/logout">Logout</a>
+    </span>
+  </nav>
+
+  <div class="card wide">
+    <h2>Recipes <small id="who"></small></h2>
+    <div id="list"></div>
+  </div>
+
+  <script>
+    fetch('/api/me').then(r => r.json()).then(d => {
+      document.getElementById('who').textContent = '(logged in as ' + d.username + ')';
+    });
+
+    fetch('/api/recipes')
+      .then(r => r.json())
+      .then(recipes => {
+        const list = document.getElementById('list');
+        if (recipes.length === 0) {
+          list.textContent = 'No recipes yet. Add the first one!';
+          return;
+        }
+        recipes.forEach(r => {
+          const a = document.createElement('a');
+          a.href = '/recipes/' + r.id;
+          a.className = 'recipe-item';
+
+          const title = document.createElement('strong');
+          title.textContent = r.title;
+
+          const meta = document.createElement('span');
+          meta.textContent = [r.cuisine, r.course, r.cook_time ? r.cook_time + ' min' : null, 'by ' + r.username]
+            .filter(Boolean).join(' · ');
+
+          a.appendChild(title);
+          a.appendChild(meta);
+          list.appendChild(a);
+        });
+      });
+  </script>
+</body>
+</html>
