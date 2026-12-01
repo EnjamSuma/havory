@@ -18,9 +18,9 @@
 
   <div class="card wide">
     <h2>What do you have?</h2>
-    <p>Tick the ingredients in your kitchen.</p>
+    <p>Tick the ingredients in your kitchen. <strong id="count">0 selected</strong></p>
+    <input id="pantry-search" placeholder="Search ingredients..." oninput="filterIngredients()">
     <div id="ingredient-list" class="ingredient-grid"></div>
-
     <label>Cuisine</label>
     <select id="cuisine">
       <option value="">Any</option>
@@ -71,6 +71,22 @@
           box.appendChild(row);
         });
       });
+
+    function filterIngredients() {
+      const q = document.getElementById('pantry-search').value.trim().toLowerCase();
+      document.querySelectorAll('#ingredient-list .ing-row').forEach(row => {
+        const name = row.textContent.toLowerCase();
+        const checked = row.querySelector('input[type=checkbox]').checked;
+        row.style.display = (!q || name.includes(q) || checked) ? '' : 'none';
+      });
+    }
+
+    function updateCount() {
+      const n = document.querySelectorAll('#ingredient-list input:checked').length;
+      document.getElementById('count').textContent = n + ' selected';
+    }
+
+    document.getElementById('ingredient-list').addEventListener('change', updateCount);
           // Load saved default filters when the page opens
     fetch('/api/defaults')
       .then(r => r.json())
@@ -94,7 +110,7 @@
       const data = await res.json();
       msg.textContent = data.success ? 'Saved! These filters will be applied automatically next time.' : data.error;
     }
-    
+
     async function findRecipes() {
       const msg = document.getElementById('msg');
       msg.textContent = '';
