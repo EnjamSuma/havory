@@ -28,10 +28,12 @@ Author: Suma Enjam
 - Filters: cuisine, course (appetizer, main course, dessert), and maximum cook time
 - Dietary filters: hide recipes that contain nuts, dairy, gluten, or meat
 - Save your filters as your default, and they are applied automatically next time
+- Recipe pages show which ingredients you have and which you still need
 
 **Community features**
 - Favorites: save recipes and revisit them on the My favorites page
 - Add new ingredients to the shared ingredient list
+- Likes: like recipes and see how many likes each one has
 
 ## Tech stack
 
@@ -86,6 +88,7 @@ havory/
 | `recipe_ingredients` | Which ingredients each recipe uses, and the amounts |
 | `favorites` | Each user's saved recipes |
 | `user_defaults` | Each user's saved default filters |
+| `likes` | Which users liked which recipes |
 
 ## Known limitations
 

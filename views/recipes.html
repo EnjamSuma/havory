@@ -44,7 +44,7 @@
           title.textContent = r.title;
 
           const meta = document.createElement('span');
-          meta.textContent = [r.cuisine, r.course, r.cook_time ? r.cook_time + ' min' : null, 'by ' + r.username, r.is_public ? null : 'Private (only you)']
+          meta.textContent = [r.cuisine, r.course, r.cook_time ? r.cook_time + ' min' : null, 'by ' + r.username, r.likes > 0 ? '👍 ' + r.likes : null, r.is_public ? null : 'Private (only you)']
           .filter(Boolean).join(' · ');
 
           a.appendChild(title);

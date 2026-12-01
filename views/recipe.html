@@ -20,6 +20,7 @@
   <div class="card wide">
     <h2><span id="title"></span> <button id="fav" class="heart" onclick="toggleFavorite()" title="Favorite">♡</button></h2>
     <p id="meta" class="meta"></p>
+    <p><button id="like" class="like" onclick="toggleLike()">👍 0</button></p>
     <h3>Ingredients</h3>
     <p id="have-summary" class="have-summary"></p>
     <ul id="ingredients"></ul>
@@ -104,6 +105,34 @@
         document.getElementById('msg').textContent = data.error;
       }
     }
+
+    let liked = false;
+    let likeCount = 0;
+
+    function showLike() {
+      const b = document.getElementById('like');
+      b.textContent = '👍 ' + likeCount;
+      b.classList.toggle('on', liked);
+    }
+
+    fetch('/api/recipes/' + id + '/likes')
+      .then(r => r.json())
+      .then(d => { liked = d.liked; likeCount = d.count; showLike(); });
+
+    async function toggleLike() {
+      const res = await fetch('/api/recipes/' + id + '/like', {
+        method: liked ? 'DELETE' : 'POST'
+      });
+      const data = await res.json();
+      if (data.success) {
+        liked = !liked;
+        likeCount += liked ? 1 : -1;
+        showLike();
+      } else {
+        document.getElementById('msg').textContent = data.error;
+      }
+    }
+    
     function editRecipe() {
       window.location.href = '/recipes/' + id + '/edit';
     }

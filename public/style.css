@@ -42,3 +42,6 @@ label.check input { display: inline; width: auto; margin: 0 8px 0 0; }
 .have-summary { font-weight: bold; margin-bottom: 8px; }
 ul li.have { color: #5B8C1A; }
 ul li.need { color: #F05A28; }
+button.like { background: #FFF3D6; color: #3B2F2F; border: 2px solid #8BC34A; }
+button.like:hover { background: #8BC34A; color: white; }
+button.like.on { background: #8BC34A; color: white; }

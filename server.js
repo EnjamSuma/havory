@@ -125,7 +125,7 @@ app.get('/recipes/:id', requireLogin, (req, res) => {
 // API: list all recipes
 app.get('/api/recipes', requireLogin, (req, res) => {
   db.query(
-    `SELECT r.id, r.title, r.cuisine, r.course, r.cook_time, r.is_public, u.username
+     `SELECT r.id, r.title, r.cuisine, r.course, r.cook_time, r.is_public, u.username,(SELECT COUNT(*) FROM likes l WHERE l.recipe_id = r.id) AS likes
      FROM recipes r JOIN users u ON u.id = r.user_id
      WHERE r.is_public = 1 OR r.user_id = ?
      ORDER BY r.id DESC`,
@@ -375,6 +375,45 @@ app.put('/api/defaults', requireLogin, (req, res) => {
         console.error(err);
         return res.status(500).json({ error: 'Could not save defaults' });
       }
+      res.json({ success: true });
+    }
+  );
+});
+
+// API: like count for a recipe, and whether I liked it
+app.get('/api/recipes/:id/likes', requireLogin, (req, res) => {
+  db.query(
+    `SELECT COUNT(*) AS count, SUM(user_id = ?) AS mine
+     FROM likes WHERE recipe_id = ?`,
+    [req.session.userId, req.params.id],
+    (err, rows) => {
+      if (err) return res.status(500).json({ error: 'Database error' });
+      res.json({ count: Number(rows[0].count), liked: Number(rows[0].mine) > 0 });
+    }
+  );
+});
+
+// API: like a recipe (only recipes I'm allowed to see)
+app.post('/api/recipes/:id/like', requireLogin, (req, res) => {
+  db.query(
+    `INSERT IGNORE INTO likes (user_id, recipe_id)
+     SELECT ?, r.id FROM recipes r
+     WHERE r.id = ? AND (r.is_public = 1 OR r.user_id = ?)`,
+    [req.session.userId, req.params.id, req.session.userId],
+    (err) => {
+      if (err) return res.status(500).json({ error: 'Could not like recipe' });
+      res.json({ success: true });
+    }
+  );
+});
+
+// API: remove my like
+app.delete('/api/recipes/:id/like', requireLogin, (req, res) => {
+  db.query(
+    'DELETE FROM likes WHERE user_id = ? AND recipe_id = ?',
+    [req.session.userId, req.params.id],
+    (err) => {
+      if (err) return res.status(500).json({ error: 'Could not remove like' });
       res.json({ success: true });
     }
   );

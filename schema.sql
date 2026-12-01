@@ -60,3 +60,11 @@ INSERT INTO ingredients (name) VALUES
 ('beans'), ('tortilla'), ('lime'), ('coriander'), ('green chili'), ('yogurt');
 
   is_public TINYINT(1) NOT NULL DEFAULT 1,
+
+CREATE TABLE likes (
+  user_id INT NOT NULL,
+  recipe_id INT NOT NULL,
+  PRIMARY KEY (user_id, recipe_id),
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+  FOREIGN KEY (recipe_id) REFERENCES recipes(id) ON DELETE CASCADE
+);
