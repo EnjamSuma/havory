@@ -11,7 +11,7 @@ app.use(session({
   resave: false,
   saveUninitialized: false
 }));
-app.use(express.static(path.join(__dirname, 'public')));
+app.use(express.static(path.join(__dirname, 'public'), { index: false }));
 
 // Login gate: use this on every protected route
 function requireLogin(req, res, next) {
@@ -75,7 +75,8 @@ app.get('/recipes', requireLogin, (req, res) => {
 
 // Home: send people to the right place
 app.get('/', (req, res) => {
-  res.redirect(req.session.userId ? '/recipes' : '/login.html');
+  if (req.session.userId) return res.redirect('/recipes');
+  res.sendFile(path.join(__dirname, 'public', 'index.html'));
 });
 
 // Page: add-recipe form

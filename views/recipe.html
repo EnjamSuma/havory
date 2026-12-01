@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <title>Havory - Recipe</title>
   <link rel="stylesheet" href="/style.css">
+  <script src="/theme.js"></script>
 </head>
 <body>
   <nav>
@@ -132,7 +133,7 @@
         document.getElementById('msg').textContent = data.error;
       }
     }
-    
+
     function editRecipe() {
       window.location.href = '/recipes/' + id + '/edit';
     }

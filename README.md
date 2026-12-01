@@ -35,6 +35,10 @@ Author: Suma Enjam
 - Add new ingredients to the shared ingredient list
 - Likes: like recipes and see how many likes each one has
 
+## Design
+
+- Welcome page for visitors, and a light/dark theme toggle on every page (remembered between visits)
+
 ## Tech stack
 
 - Node.js and Express
