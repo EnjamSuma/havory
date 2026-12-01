@@ -21,6 +21,7 @@
     <h2><span id="title"></span> <button id="fav" class="heart" onclick="toggleFavorite()" title="Favorite">♡</button></h2>
     <p id="meta" class="meta"></p>
     <h3>Ingredients</h3>
+    <p id="have-summary" class="have-summary"></p>
     <ul id="ingredients"></ul>
     <h3>Instructions</h3>
     <p id="instructions" class="instructions"></p>
@@ -47,12 +48,35 @@
             .filter(Boolean).join(' · ');
         document.getElementById('instructions').textContent = r.instructions || '';
 
+        const haveParam = new URLSearchParams(window.location.search).get('have');
+        const have = new Set((haveParam || '').split(',').filter(Boolean).map(Number));
+
         const ul = document.getElementById('ingredients');
+        let missing = 0;
         r.ingredients.forEach(i => {
           const li = document.createElement('li');
-          li.textContent = (i.quantity ? i.quantity + ' ' : '') + i.name;
+          const text = (i.quantity ? i.quantity + ' ' : '') + i.name;
+          if (have.size > 0) {
+            if (have.has(i.id)) {
+              li.className = 'have';
+              li.textContent = '✓ ' + text;
+            } else {
+              li.className = 'need';
+              li.textContent = '✗ ' + text + ' (need)';
+              missing++;
+            }
+          } else {
+            li.textContent = text;
+          }
           ul.appendChild(li);
         });
+
+        if (have.size > 0) {
+          document.getElementById('have-summary').textContent = missing === 0
+            ? 'You have everything you need for this recipe!'
+            : 'You have ' + (r.ingredients.length - missing) + ' of ' + r.ingredients.length +
+              ' ingredients. Still need ' + missing + '.';
+        }
 
         if (r.isOwner) document.getElementById('actions').style.display = 'block';
       });

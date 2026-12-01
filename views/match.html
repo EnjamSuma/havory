@@ -159,7 +159,7 @@
 
       data.forEach(r => {
         const a = document.createElement('a');
-        a.href = '/recipes/' + r.id;
+        a.href = '/recipes/' + r.id + '?have=' + ids.join(',');
         a.className = 'recipe-item';
 
         const title = document.createElement('strong');
