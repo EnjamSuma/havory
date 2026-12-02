@@ -11,6 +11,12 @@ app.use(session({
   resave: false,
   saveUninitialized: false
 }));
+app.use((req, res, next) => {
+  if (!req.path.endsWith('.css') && !req.path.endsWith('.js')) {
+    res.set('Cache-Control', 'no-store');
+  }
+  next();
+});
 app.use(express.static(path.join(__dirname, 'public'), { index: false }));
 
 // Login gate: use this on every protected route

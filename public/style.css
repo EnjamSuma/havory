@@ -94,3 +94,38 @@ ul li.need { color: var(--accent); }
 .features { display: flex; flex-wrap: wrap; gap: 20px; justify-content: center; max-width: 900px; margin: 40px auto; padding: 0 20px; }
 .feature { flex: 1 1 240px; background: var(--card); padding: 20px; border-radius: 10px; border-top: 6px solid var(--green); }
 .feature h3 { margin-top: 0; }
+
+/* Welcome page upgrade */
+html { scroll-behavior: smooth; }
+.hero { background: linear-gradient(160deg, #3B2F2F 0%, #14100E 100%); padding: 90px 20px 80px; }
+[data-theme="dark"] .hero { background: linear-gradient(160deg, #2B2420 0%, #0E0B09 100%); }
+.hero-inner { max-width: 720px; margin: 0 auto; animation: rise 0.8s ease both; }
+.hero .logo { font-size: 56px; }
+.hero-text { font-size: 18px; max-width: 520px; margin: 0 auto 24px; }
+.btn.big { font-size: 18px; padding: 14px 30px; }
+@keyframes rise { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+
+.section { max-width: 1000px; margin: 0 auto; padding: 56px 20px; text-align: center; }
+.section h2 { font-size: 32px; margin: 0 0 8px; color: var(--text); }
+.section-sub { font-size: 18px; margin: 0 0 32px; color: var(--accent); }
+.alt-bg { max-width: none; background: var(--soft); }
+.alt-bg > h2, .alt-bg > .steps { max-width: 1000px; margin-left: auto; margin-right: auto; }
+
+.goals { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 20px; }
+.goal { background: var(--card); padding: 24px 18px; border-radius: 12px; border-top: 6px solid var(--green); text-align: center; }
+.goal:nth-child(even) { border-top-color: var(--yellow); }
+.goal .icon { font-size: 40px; }
+.goal h3 { margin: 10px 0 6px; }
+.goal p { margin: 0; }
+
+.steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 24px; margin-top: 28px; }
+.step { background: var(--card); padding: 24px 18px; border-radius: 12px; }
+.step .num { display: inline-block; width: 40px; height: 40px; line-height: 40px; border-radius: 50%; background: var(--accent); color: white; font-weight: bold; font-size: 20px; }
+.step h3 { margin: 12px 0 6px; }
+.step p { margin: 0; }
+
+.pills { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin: 24px 0 32px; }
+.pill { background: var(--card); border: 2px solid var(--green); border-radius: 999px; padding: 8px 16px; }
+.cta { margin: 0; }
+
+.site-footer { background: var(--nav); color: var(--nav-text); text-align: center; padding: 22px; }
