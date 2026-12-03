@@ -129,3 +129,4 @@ html { scroll-behavior: smooth; }
 .cta { margin: 0; }
 
 .site-footer { background: var(--nav); color: var(--nav-text); text-align: center; padding: 22px; }
+.whoami { color: var(--yellow); font-weight: bold; }

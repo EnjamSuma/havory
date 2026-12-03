@@ -7,9 +7,10 @@ const db = require('./db');
 const app = express();
 app.use(express.json());
 app.use(session({
-  secret: 'change-this-to-any-long-random-text',
+  secret: 'k7Qz9mXv2LpR4tYw8nBc3JdF6hGs1AeU5oVx',
   resave: false,
-  saveUninitialized: false
+  saveUninitialized: false,
+  cookie: { httpOnly: true, sameSite: 'lax' }
 }));
 app.use((req, res, next) => {
   if (!req.path.endsWith('.css') && !req.path.endsWith('.js')) {

@@ -24,6 +24,16 @@
     var navLinks = document.querySelector('nav span:last-child');
     if (navLinks) {
       navLinks.appendChild(btn);
+      fetch('/api/me')
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (d) {
+          if (d && d.username) {
+            var who = document.createElement('span');
+            who.className = 'whoami';
+            who.textContent = '👤 ' + d.username;
+            navLinks.insertBefore(who, navLinks.firstChild);
+          }
+        });
     } else {
       btn.classList.add('floating');
       document.body.appendChild(btn);
