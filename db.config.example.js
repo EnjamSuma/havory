@@ -1,6 +1,6 @@
 module.exports = {
   host: 'localhost',
   user: 'root',
-  password: 'Suma@1234',
+  password: 'YOUR_MYSQL_PASSWORD',
   database: 'havory'
 };
