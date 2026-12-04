@@ -8,7 +8,7 @@ Built for the Web Programming final project.
 
 Author: Suma Enjam
 
-Demo video: (add your video link here, if you have one)
+Demo video: submitted on the course page together with this GitHub link.
 
 ## Pages
 
